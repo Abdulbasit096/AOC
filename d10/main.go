@@ -21,11 +21,8 @@ func isInBounds(position Position, maxX, maxY int) bool {
 	return true
 }
 
-func findPath(currentPosition Position, grid [][]int, prev int, visited map[Position]bool) {
+func findPath(currentPosition Position, grid [][]int, prev int, total *int) {
 	// BASE CASES
-	if _, exists := visited[currentPosition]; exists {
-		return
-	}
 	if !isInBounds(currentPosition, len(grid), len(grid[0])) {
 		return
 	}
@@ -37,19 +34,19 @@ func findPath(currentPosition Position, grid [][]int, prev int, visited map[Posi
 		return
 	}
 	if grid[currentPosition.row][currentPosition.col] == 9 {
-		visited[currentPosition] = true
+		*total += 1
 		return
 	}
 
 	// for each current postion check 4 directions
 	//UP
-	findPath(Position{currentPosition.row - 1, currentPosition.col}, grid, grid[currentPosition.row][currentPosition.col], visited)
+	findPath(Position{currentPosition.row - 1, currentPosition.col}, grid, grid[currentPosition.row][currentPosition.col], total)
 	//DOWN
-	findPath(Position{currentPosition.row + 1, currentPosition.col}, grid, grid[currentPosition.row][currentPosition.col], visited)
+	findPath(Position{currentPosition.row + 1, currentPosition.col}, grid, grid[currentPosition.row][currentPosition.col], total)
 	// RIGHT
-	findPath(Position{currentPosition.row, currentPosition.col + 1}, grid, grid[currentPosition.row][currentPosition.col], visited)
+	findPath(Position{currentPosition.row, currentPosition.col + 1}, grid, grid[currentPosition.row][currentPosition.col], total)
 	// LEFT
-	findPath(Position{currentPosition.row, currentPosition.col - 1}, grid, grid[currentPosition.row][currentPosition.col], visited)
+	findPath(Position{currentPosition.row, currentPosition.col - 1}, grid, grid[currentPosition.row][currentPosition.col], total)
 
 }
 
@@ -98,16 +95,16 @@ func main() {
 	// CALL FIND PATH FOR 4 DIRECTIONS FROM ALL 0
 	for i := range startingPositions {
 		startingPos := startingPositions[i]
-		visited := make(map[Position]bool)
+		singleTotal := 0
 		// UP
-		findPath(Position{startingPos.row - 1, startingPos.col}, grid, grid[startingPos.row][startingPos.col], visited)
+		findPath(Position{startingPos.row - 1, startingPos.col}, grid, grid[startingPos.row][startingPos.col], &singleTotal)
 		//DOWN
-		findPath(Position{startingPos.row + 1, startingPos.col}, grid, grid[startingPos.row][startingPos.col], visited)
+		findPath(Position{startingPos.row + 1, startingPos.col}, grid, grid[startingPos.row][startingPos.col], &singleTotal)
 		// RIGHT
-		findPath(Position{startingPos.row, startingPos.col + 1}, grid, grid[startingPos.row][startingPos.col], visited)
+		findPath(Position{startingPos.row, startingPos.col + 1}, grid, grid[startingPos.row][startingPos.col], &singleTotal)
 		// LEFT
-		findPath(Position{startingPos.row, startingPos.col - 1}, grid, grid[startingPos.row][startingPos.col], visited)
-		total += len(visited)
+		findPath(Position{startingPos.row, startingPos.col - 1}, grid, grid[startingPos.row][startingPos.col], &singleTotal)
+		total += singleTotal
 	}
 
 	fmt.Println(total)
